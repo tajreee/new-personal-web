@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Personal Web — Dashboard gaya sosial media
 
-## Getting Started
+Situs personal bergaya LinkedIn/sosial media: sidebar profil di kiri (banner, avatar, navigasi), feed konten di tengah, dan widget di kanan. Halaman utama berupa **dashboard** dengan grafik pengunjung dan feed aktivitas GitHub.
 
-First, run the development server:
+Tema: gelap elegan + aksen merah (`#E24B4A`), flat design.
+
+## Menjalankan
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install      # sekali saja
+npm run dev      # mode pengembangan → http://localhost:3000
+npm run build    # build produksi
+npm run start    # jalankan hasil build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Menyesuaikan (mulai dari sini)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Hampir semua data ada di satu file: **`config/profile.ts`**.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `name`, `headline`, `location`, `bio`, `status`
+- **`github`** — username GitHub Anda. Ini yang menggerakkan feed & statistik realtime di dashboard. **Ganti dengan milik Anda.**
+- `socials` — tautan GitHub, LinkedIn, X, email
+- `skills` — daftar tech stack (tampil sebagai badge)
+- `experience` — timeline pengalaman (halaman Tentang)
+- `projects` — daftar proyek (halaman Proyek)
 
-## Learn More
+Gambar `banner` & `avatar` ada di folder `public/` (saat ini placeholder SVG — ganti dengan milik Anda).
 
-To learn more about Next.js, take a look at the following resources:
+## Struktur
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+app/            Halaman: / (dashboard), /about, /projects, /contact
+components/
+  shell/        AppShell 3 kolom, sidebar profil, nav, mobile drawer, right rail
+  dashboard/    StatCard, VisitorChart, GitHubFeed, ReferrerList
+  widgets/      Widget right rail (GitHub, tech stack, status)
+  projects/     ProjectCard
+  contact/      ContactForm
+  ui/           Primitives (Card, Badge, SectionHeader) + ikon brand
+lib/
+  github.ts          Helper GitHub public API (fetch saat load via SWR)
+  analytics-mock.ts  Data pengunjung simulasi (lihat di bawah)
+config/profile.ts    Sumber data tunggal
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Data pengunjung (analytics)
 
-## Deploy on Vercel
+Saat ini memakai **data simulasi** dari `lib/analytics-mock.ts`. Strukturnya dipisah lewat interface `AnalyticsSource`, jadi untuk memakai data nyata nanti (Vercel Analytics / Umami / Plausible / counter sendiri) cukup ganti implementasi di file itu tanpa menyentuh komponen dashboard.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Catatan
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Feed GitHub memakai API publik tanpa token (cukup untuk data publik; ada batas rate limit per IP). Jika username salah, feed menampilkan pesan error yang ramah.
+- Tema warna mengikuti token di `app/globals.css` (`@theme`). Ubah di sana untuk menyetel palet.
